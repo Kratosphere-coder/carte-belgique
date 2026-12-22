@@ -12,7 +12,7 @@
     <h1>Cartes des ateliers constituants en Belgique</h1>
 
     <div class="counter" aria-live="polite">
-      <p id="total-count">Chargement…</p>
+      <p id="total-count">Chargement de la carte…</p>
       <span>citoyens et collectifs recensés</span>
     </div>
 
@@ -45,15 +45,28 @@
         <input id="commune" name="commune" maxlength="100" required>
 
         <label for="code-postal">Code postal belge</label>
-        <input id="code-postal" name="code-postal" inputmode="numeric"
-               pattern="[1-9][0-9]{3}" maxlength="4" required>
+        <input
+          id="code-postal"
+          name="code-postal"
+          inputmode="numeric"
+          pattern="[1-9][0-9]{3}"
+          maxlength="4"
+          required
+        >
 
         <label for="email">Adresse e-mail</label>
         <input id="email" name="email" type="email" required>
 
         <label class="checkbox-label" for="consent">
           <input id="consent" name="consent" type="checkbox" required>
-          <span>J’accepte que mon pseudo ou collectif soit affiché sur la carte. Mon e-mail reste privé et pourra être utilisé pour me recontacter.</span>
+          <span>
+            J’accepte que mon pseudo ou le nom de mon collectif, ma commune et
+            mon code postal apparaissent sur la carte. Mon adresse e-mail restera
+            privée et pourra être utilisée pour me contacter au sujet de la
+            démocratie directe, organiser des échanges et des actions sur le
+            territoire, et proposer des campagnes de sensibilisation, notamment
+            pendant les périodes électorales.
+          </span>
         </label>
 
         <button id="submit-button" type="submit">Valider</button>
