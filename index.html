@@ -3,19 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Je suis constituant</title>
+  <title>Cartes des ateliers constituants en Belgique</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>Je suis constituant</h1>
-    <p id="total-count">Chargement de la carte…</p>
+    <h1>Cartes des ateliers constituants en Belgique</h1>
+
+    <div class="counter" aria-live="polite">
+      <p id="total-count">Chargement…</p>
+      <span>citoyens et collectifs recensés</span>
+    </div>
+
     <p>Inscrivez votre commune et visualisez la mobilisation en Belgique.</p>
   </header>
 
   <main>
     <aside class="sidebar">
+      <h2>Pourquoi s’inscrire ?</h2>
+      <p>
+        Cette carte a pour objectif de référencer les collectifs citoyens et les
+        citoyens qui travaillent sur la démocratie directe en Belgique.
+        En inscrivant votre commune, vous rendez visible votre mobilisation,
+        vous permettez de repérer les initiatives près de chez vous et vous
+        contribuez à créer des liens partout dans le pays.
+      </p>
+
       <h2>Participer</h2>
       <form id="participant-form">
         <label for="display-name">Pseudo ou nom du collectif</label>
