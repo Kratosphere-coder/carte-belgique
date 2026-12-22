@@ -111,10 +111,22 @@ form.addEventListener("submit", async (event) => {
     );
 
     if (error) {
-      console.error("Erreur de fonction :", error);
-      showMessage("L’enregistrement a échoué. Réessayez.", "error");
-      return;
+  let detail = error.message;
+
+  try {
+    const response = error.context;
+    if (response) {
+      const body = await response.json();
+      detail = body.error || detail;
     }
+  } catch {
+    // On conserve le message d’erreur initial.
+  }
+
+  console.error("Erreur de fonction :", error);
+  showMessage(detail || "L’enregistrement a échoué.", "error");
+  return;
+}
 
     if (data?.error) {
       showMessage(data.error, "error");
