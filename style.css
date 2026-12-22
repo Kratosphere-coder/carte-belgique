@@ -19,11 +19,19 @@ body {
   background: var(--background);
 }
 
+/* Bandeau jaune, avec texte noir */
 header {
   padding: 18px 28px;
   color: #000;
   text-align: center;
-  background: var(--primary);
+  background: #ffd43b;
+}
+
+header h1,
+header p,
+#total-count,
+.counter span {
+  color: #000;
 }
 
 header h1 {
@@ -35,6 +43,7 @@ header p {
   margin: 6px 0;
 }
 
+/* Compteur */
 .counter {
   display: inline-flex;
   flex-direction: column;
@@ -68,7 +77,7 @@ main {
   width: 360px;
   padding: 24px;
   overflow-y: auto;
-  background: white;
+  background: #fff;
   box-shadow: 2px 0 10px rgb(0 0 0 / 12%);
 }
 
@@ -91,7 +100,7 @@ select {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: white;
+  background: #fff;
   font-size: 1rem;
 }
 
@@ -118,7 +127,7 @@ button {
   width: 100%;
   margin-top: 20px;
   padding: 13px;
-  color: white;
+  color: #fff;
   cursor: pointer;
   border: 0;
   border-radius: 6px;
@@ -164,7 +173,7 @@ button:disabled {
   color: #000;
   font-weight: 700;
   background: var(--primary);
-  border: 3px solid white;
+  border: 3px solid #fff;
   border-radius: 50%;
   box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
 }
@@ -192,15 +201,4 @@ button:disabled {
     height: 65vh;
     min-height: 400px;
   }
-}
-header {
-  background: #ffd43b !important;
-  color: #000 !important;
-}
-
-header h1,
-header p,
-#total-count,
-.counter span {
-  color: #000 !important;
 }
