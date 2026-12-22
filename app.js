@@ -1,5 +1,5 @@
-const SUPABASE_URL = "COLLEZ_ICI_PROJECT_URL";
-const SUPABASE_PUBLISHABLE_KEY = "COLLEZ_ICI_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://vcoiyxautkmfjmfzwdsc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_srCNbkl4nueUz5BxTpR0Uw_Gcwe0UuP";
 const FUNCTION_NAME = "swift-processor";
 
 const supabaseClient = supabase.createClient(
