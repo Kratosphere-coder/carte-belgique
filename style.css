@@ -193,3 +193,14 @@ button:disabled {
     min-height: 400px;
   }
 }
+header {
+  background: #ffd43b !important;
+  color: #000 !important;
+}
+
+header h1,
+header p,
+#total-count,
+.counter span {
+  color: #000 !important;
+}
