@@ -21,6 +21,8 @@ const submitButton = document.getElementById("submit-button");
 const message = document.getElementById("message");
 const totalCount = document.getElementById("total-count");
 
+let communesParCodePostal = null;
+
 function showMessage(text, type = "") {
   message.textContent = text;
   message.className = `message ${type}`;
@@ -30,6 +32,77 @@ function escapeHtml(value) {
   const element = document.createElement("div");
   element.textContent = String(value ?? "");
   return element.innerHTML;
+}
+
+function normalizeText(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[-'’]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function loadPostalCodes() {
+  if (communesParCodePostal) {
+    return communesParCodePostal;
+  }
+
+  const response = await fetch("./codes_postaux.json");
+  if (!response.ok) {
+    throw new Error(`Impossible de charger codes_postaux.json (HTTP ${response.status})`);
+  }
+
+  const list = await response.json();
+  const byZip = {};
+
+  for (const item of list) {
+    const zip = String(item.zip ?? "").trim();
+    const lat = Number(item.lat);
+    const lng = Number(item.lng);
+
+    if (!zip || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+    if (!byZip[zip]) {
+      byZip[zip] = [];
+    }
+
+    byZip[zip].push({
+      city: String(item.city ?? "").trim(),
+      normCity: normalizeText(item.city),
+      lat,
+      lng
+    });
+  }
+
+  communesParCodePostal = byZip;
+  return communesParCodePostal;
+}
+
+function findCoordinates(byZip, codePostal, commune) {
+  const candidates = byZip[codePostal];
+  if (!candidates || candidates.length === 0) {
+    return null;
+  }
+
+  const target = normalizeText(commune);
+
+  // 1. Correspondance exacte sur le nom de la commune
+  const exact = candidates.find((item) => item.normCity === target);
+  if (exact) return exact;
+
+  // 2. Correspondance partielle si légère différence d’écriture
+  const partial = candidates.find(
+    (item) =>
+      item.normCity &&
+      target &&
+      (item.normCity.includes(target) || target.includes(item.normCity))
+  );
+  if (partial) return partial;
+
+  // 3. Repli sur la première commune du code postal
+  return candidates[0];
 }
 
 function createMarkerIcon(count) {
@@ -92,44 +165,63 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  const payload = {
-    nomAffiche: document.getElementById("display-name").value.trim(),
-    typeNom: document.getElementById("type-nom").value,
-    commune: document.getElementById("commune").value.trim(),
-    codePostal: document.getElementById("code-postal").value.trim(),
-    email: document.getElementById("email").value.trim()
-  };
+  const commune = document.getElementById("commune").value.trim();
+  const codePostal = document.getElementById("code-postal").value.trim();
 
   submitButton.disabled = true;
   submitButton.textContent = "Enregistrement…";
   showMessage("");
 
   try {
+    const byZip = await loadPostalCodes();
+    const coords = findCoordinates(byZip, codePostal, commune);
+
+    if (!coords) {
+      showMessage(
+        "Code postal belge introuvable. Vérifiez les 4 chiffres.",
+        "error"
+      );
+      submitButton.disabled = false;
+      return;
+    }
+
+    const payload = {
+      nomAffiche: document.getElementById("display-name").value.trim(),
+      typeNom: document.getElementById("type-nom").value,
+      commune,
+      codePostal,
+      email: document.getElementById("email").value.trim(),
+      latitude: coords.lat,
+      longitude: coords.lng
+    };
+
     const { data, error } = await supabaseClient.functions.invoke(
       FUNCTION_NAME,
       { body: payload }
     );
 
     if (error) {
-  let detail = error.message;
+      let detail = error.message;
 
-  try {
-    const response = error.context;
-    if (response) {
-      const body = await response.json();
-      detail = body.error || detail;
+      try {
+        const response = error.context;
+        if (response) {
+          const body = await response.json();
+          detail = body.error || detail;
+        }
+      } catch {
+        // On conserve le message d’erreur initial.
+      }
+
+      console.error("Erreur de fonction :", error);
+      showMessage(detail || "L’enregistrement a échoué.", "error");
+      submitButton.disabled = false;
+      return;
     }
-  } catch {
-    // On conserve le message d’erreur initial.
-  }
-
-  console.error("Erreur de fonction :", error);
-  showMessage(detail || "L’enregistrement a échoué.", "error");
-  return;
-}
 
     if (data?.error) {
       showMessage(data.error, "error");
+      submitButton.disabled = false;
       return;
     }
 
@@ -138,11 +230,15 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = true;
     await loadMap();
   } catch (error) {
-    console.error(error);
+    console.error("Erreur :", error);
     showMessage("Erreur de connexion. Réessayez.", "error");
+    submitButton.disabled = false;
   } finally {
     submitButton.textContent = "Valider";
   }
 });
 
+loadPostalCodes().catch((error) => {
+  console.error("Erreur préchargement codes_postaux.json :", error);
+});
 loadMap();
