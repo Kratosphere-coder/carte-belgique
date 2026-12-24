@@ -150,7 +150,7 @@ async function loadMap() {
   }
 
   totalCount.textContent =
-    `Nous sommes déjà ${total} constituant${total === 1 ? "" : "s"}`;
+    `citoyen ou collectif inscrit sur la carte ${total} constituant${total === 1 ? "" : "s"}`;
 }
 
 consent.addEventListener("change", () => {
