@@ -225,7 +225,7 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
-    showMessage("Votre participation a été enregistrée.", "success");
+    showMessage("Merci pour votre inscription ! Votre demande a bien été enregistrée. Nous allons vérifier les informations avant de publier votre inscription sur notre carte citoyenne.", "success");
     form.reset();
     submitButton.disabled = true;
     await loadMap();
